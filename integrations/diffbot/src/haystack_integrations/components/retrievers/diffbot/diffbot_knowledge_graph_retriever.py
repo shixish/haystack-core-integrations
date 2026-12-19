@@ -159,7 +159,8 @@ class DiffbotKnowledgeGraphRetriever:
         self.warm_up()
         assert self._client is not None  # noqa: S101
 
-        response = self._client.dql(query, size=top_k or self.top_k, format="json", **params)
+        size = self.top_k if top_k is None else top_k
+        response = self._client.dql(query, size=size, format="json", **params)
         return self._parse_response(response)
 
     @component.output_types(documents=list[Document], meta=dict[str, Any])
@@ -188,7 +189,8 @@ class DiffbotKnowledgeGraphRetriever:
         await self.warm_up_async()
         assert self._async_client is not None  # noqa: S101
 
-        response = await self._async_client.dql(query, size=top_k or self.top_k, format="json", **params)
+        size = self.top_k if top_k is None else top_k
+        response = await self._async_client.dql(query, size=size, format="json", **params)
         return self._parse_response(response)
 
     @staticmethod
