@@ -1,0 +1,16 @@
+loaders:
+  - modules:
+      - haystack_integrations.components.websearch.diffbot.diffbot_websearch
+      - haystack_integrations.components.fetchers.diffbot.diffbot_extractor
+      - haystack_integrations.components.retrievers.diffbot.diffbot_knowledge_graph_retriever
+      - haystack_integrations.tools.diffbot.websearch_tool
+    search_path: [../src]
+processors:
+  - type: filter
+    documented_only: true
+    skip_empty_modules: true
+renderer:
+  description: Diffbot integration for Haystack
+  id: integrations-diffbot
+  filename: diffbot.md
+  title: Diffbot
