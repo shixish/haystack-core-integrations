@@ -6,11 +6,11 @@ import os
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
+from diffbot import APIError
 from haystack import Document
 from haystack.core.serialization import component_from_dict, component_to_dict
 from haystack.utils import Secret
 
-from diffbot import APIError
 from haystack_integrations.components.retrievers.diffbot import DiffbotKnowledgeGraphRetriever
 
 MODULE = "haystack_integrations.components.retrievers.diffbot.diffbot_knowledge_graph_retriever"
@@ -143,7 +143,7 @@ class TestDiffbotKnowledgeGraphRetriever:
     def test_run_error_propagates(self):
         r = DiffbotKnowledgeGraphRetriever(api_token=Secret.from_token("test-key"))
         r._client = MagicMock()
-        r._client.dql.side_effect = APIError("boom")
+        r._client.dql.side_effect = APIError(500, "boom")
         with pytest.raises(APIError):
             r.run(query="q")
 
@@ -163,7 +163,7 @@ class TestDiffbotKnowledgeGraphRetriever:
     async def test_run_async_error_propagates(self):
         r = DiffbotKnowledgeGraphRetriever(api_token=Secret.from_token("test-key"))
         r._async_client = MagicMock()
-        r._async_client.dql = AsyncMock(side_effect=APIError("boom"))
+        r._async_client.dql = AsyncMock(side_effect=APIError(500, "boom"))
         with pytest.raises(APIError):
             await r.run_async(query="q")
 

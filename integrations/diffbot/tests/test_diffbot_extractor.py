@@ -6,11 +6,11 @@ import os
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
+from diffbot import AuthError, ExtractionError
 from haystack import Document
 from haystack.core.serialization import component_from_dict, component_to_dict
 from haystack.utils import Secret
 
-from diffbot import AuthError, ExtractionError
 from haystack_integrations.components.fetchers.diffbot import DiffbotExtractor
 
 MODULE = "haystack_integrations.components.fetchers.diffbot.diffbot_extractor"
@@ -128,7 +128,7 @@ class TestDiffbotExtractor:
         assert [d.meta["url"] for d in result["documents"]] == ["https://a", "https://c"]
         assert result["meta"]["failed_results"] == [{"url": "https://b", "error_code": 500, "error": "boom"}]
 
-    @pytest.mark.parametrize("error", [AuthError("bad token"), RuntimeError("network down")])
+    @pytest.mark.parametrize("error", [AuthError(401, "bad token"), RuntimeError("network down")])
     def test_run_other_errors_propagate(self, error):
         ex = DiffbotExtractor(api_token=Secret.from_token("test-key"))
         ex._client = MagicMock()
@@ -141,7 +141,7 @@ class TestDiffbotExtractor:
         ex = DiffbotExtractor(api_token=Secret.from_token("test-key"))
         ex._async_client = MagicMock()
 
-        async def fake_extract(url, api, **kwargs):
+        async def fake_extract(url, _api, **_kwargs):
             if url == "https://b":
                 raise ExtractionError(500, "boom")
             return _response(url)
@@ -158,7 +158,7 @@ class TestDiffbotExtractor:
     async def test_run_async_auth_error_propagates(self):
         ex = DiffbotExtractor(api_token=Secret.from_token("test-key"))
         ex._async_client = MagicMock()
-        ex._async_client.extract = AsyncMock(side_effect=AuthError("bad token"))
+        ex._async_client.extract = AsyncMock(side_effect=AuthError(401, "bad token"))
         with pytest.raises(AuthError):
             await ex.run_async(urls=["https://a"])
 

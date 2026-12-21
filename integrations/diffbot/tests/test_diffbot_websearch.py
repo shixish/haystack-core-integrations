@@ -6,11 +6,11 @@ import os
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
+from diffbot import APIError, AuthError
 from haystack import Document
 from haystack.core.serialization import component_from_dict, component_to_dict
 from haystack.utils import Secret
 
-from diffbot import APIError, AuthError
 from haystack_integrations.components.websearch.diffbot import DiffbotWebSearch
 
 MODULE = "haystack_integrations.components.websearch.diffbot.diffbot_websearch"
@@ -140,7 +140,7 @@ class TestDiffbotWebSearch:
     def test_run_error_propagates(self):
         ws = DiffbotWebSearch(api_token=Secret.from_token("test-key"))
         ws._client = MagicMock()
-        ws._client.web_search.side_effect = AuthError("bad token")
+        ws._client.web_search.side_effect = AuthError(401, "bad token")
         with pytest.raises(AuthError):
             ws.run(query="q")
 
@@ -160,7 +160,7 @@ class TestDiffbotWebSearch:
     async def test_run_async_error_propagates(self):
         ws = DiffbotWebSearch(api_token=Secret.from_token("test-key"))
         ws._async_client = MagicMock()
-        ws._async_client.web_search = AsyncMock(side_effect=APIError("boom"))
+        ws._async_client.web_search = AsyncMock(side_effect=APIError(500, "boom"))
         with pytest.raises(APIError):
             await ws.run_async(query="q")
 
